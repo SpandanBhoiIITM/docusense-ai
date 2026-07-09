@@ -1,3 +1,11 @@
+[![Backend CI](https://github.com/SpandanBhoiIITM/docusense-ai/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/SpandanBhoiIITM/docusense-ai/actions/workflows/backend-ci.yml)
+[![Frontend CI](https://github.com/SpandanBhoiIITM/docusense-ai/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/SpandanBhoiIITM/docusense-ai/actions/workflows/frontend-ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 # DocuSense AI — Enterprise Document Intelligence Platform
 
 An internal platform that automates reading, classifying, and extracting structured data from
