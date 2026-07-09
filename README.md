@@ -8,6 +8,17 @@ Built as a 3-month, 4-intern-team-scoped project: a working vertical slice done 
 rather than every conceivable feature done shallowly. See [Scope](#scope--future-enhancements)
 for what's deliberately in vs. out of the MVP.
 
+## Screenshots
+
+**Dashboard** — live document counts and review queue status
+![Dashboard](docs/screenshots/dashboard.png)
+
+**Semantic search** — AI-generated summary and relevance score, not just keyword matching
+![Search](docs/screenshots/search.png)
+
+**Reports** — on-demand Excel/PDF export of processing history
+![Reports](docs/screenshots/reports.png)
+
 ---
 
 ## Table of contents
