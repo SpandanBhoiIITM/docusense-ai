@@ -11,7 +11,8 @@ for what's deliberately in vs. out of the MVP.
 ## Screenshots
 
 **Dashboard** — live document counts and review queue status
-![Dashboard](docs/screenshots/dashboard.png)
+<img width="945" height="913" alt="image" src="https://github.com/user-attachments/assets/d0d39745-1945-43b4-b55e-668ffca30ae8" />
+
 
 **Semantic search** — AI-generated summary and relevance score, not just keyword matching
 ![Search](docs/screenshots/search.png)
