@@ -1,0 +1,112 @@
+version: "3.9"
+
+# Full-stack local development compose file. Production deployment does NOT
+# use this file directly — see README's Deployment Guide: frontend deploys
+# to Vercel, backend to Railway/Render, Postgres to Neon, Redis to Upstash.
+# This file exists purely so a new contributor can run `docker compose up`
+# and have a working stack in one command, matching what CI tests against.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: docusense
+      POSTGRES_PASSWORD: docusense_local_password
+      POSTGRES_DB: docusense
+    ports: ["5432:5432"]
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docusense"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"   # S3 API
+      - "9001:9001"   # web console (visit http://localhost:9001 to browse files)
+    volumes: ["minio_data:/data"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://docusense:docusense_local_password@postgres:5432/docusense
+      REDIS_URL: redis://redis:6379/0
+      # Local S3-compatible storage — no AWS account needed for local dev.
+      # Backend talks to MinIO over the internal Docker network ("minio"),
+      # but presigned download links must use localhost since your browser
+      # runs outside that network.
+      AWS_ENDPOINT_URL: http://minio:9000
+      AWS_PUBLIC_ENDPOINT_URL: http://localhost:9000
+      S3_FORCE_PATH_STYLE: "true"
+      AWS_ACCESS_KEY_ID: minioadmin
+      AWS_SECRET_ACCESS_KEY: minioadmin
+      S3_BUCKET_NAME: docusense-local
+      # us-east-1 specifically: real AWS's CreateBucket API requires a
+      # LocationConstraint for every region EXCEPT us-east-1 — pinning this
+      # here means local bucket auto-creation (see s3_client.py) always
+      # works regardless of whatever AWS_REGION is set to in .env.
+      AWS_REGION: us-east-1
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      minio: { condition: service_healthy }
+    volumes: ["./backend:/app"]
+
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    command: celery -A app.workers.celery_app worker --loglevel=info
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://docusense:docusense_local_password@postgres:5432/docusense
+      REDIS_URL: redis://redis:6379/0
+      AWS_ENDPOINT_URL: http://minio:9000
+      AWS_PUBLIC_ENDPOINT_URL: http://localhost:9000
+      S3_FORCE_PATH_STYLE: "true"
+      AWS_ACCESS_KEY_ID: minioadmin
+      AWS_SECRET_ACCESS_KEY: minioadmin
+      S3_BUCKET_NAME: docusense-local
+      AWS_REGION: us-east-1
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      minio: { condition: service_healthy }
+    volumes: ["./backend:/app"]
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+volumes:
+  postgres_data:
+  minio_data:

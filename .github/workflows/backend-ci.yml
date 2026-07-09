@@ -1,0 +1,78 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", ".github/workflows/backend-ci.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["backend/**", ".github/workflows/backend-ci.yml"]
+
+defaults:
+  run:
+    working-directory: backend
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    # Real Postgres + Redis services, not mocks — our ORM models use
+    # Postgres-specific types (UUID, JSONB) that SQLite can't validate.
+    # This is the same reasoning documented in tests/integration/conftest.py.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: docusense
+          POSTGRES_PASSWORD: docusense_test_password
+          POSTGRES_DB: docusense_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U docusense"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql+psycopg://docusense:docusense_test_password@localhost:5432/docusense_test
+      DATABASE_URL_TEST: postgresql+psycopg://docusense:docusense_test_password@localhost:5432/docusense_test
+      REDIS_URL: redis://localhost:6379/0
+      JWT_SECRET_KEY: ci-test-secret-key-not-for-production
+      GEMINI_API_KEY: ci-placeholder-key
+      AWS_ACCESS_KEY_ID: ci-placeholder
+      AWS_SECRET_ACCESS_KEY: ci-placeholder
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install system dependencies (Tesseract OCR)
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr poppler-utils
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt --break-system-packages
+
+      - name: Run Alembic migrations
+        run: alembic upgrade head
+
+      - name: Seed reference data
+        run: python -m app.database.seed
+
+      - name: Run unit tests
+        run: python -m pytest tests/unit -v
+
+      - name: Run integration tests
+        run: python -m pytest tests/integration -v
