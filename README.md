@@ -15,10 +15,12 @@ for what's deliberately in vs. out of the MVP.
 
 
 **Semantic search** — AI-generated summary and relevance score, not just keyword matching
-![Search](docs/screenshots/search.png)
+<img width="1568" height="756" alt="image" src="https://github.com/user-attachments/assets/e398fe0e-9aa9-40cd-bbc2-f705c91a1466" />
+
 
 **Reports** — on-demand Excel/PDF export of processing history
-![Reports](docs/screenshots/reports.png)
+<img width="936" height="902" alt="image" src="https://github.com/user-attachments/assets/f420f2f5-ff8d-4992-b77d-b5671263403c" />
+
 
 ---
 
