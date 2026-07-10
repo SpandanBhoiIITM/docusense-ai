@@ -11,9 +11,6 @@ An internal platform that automates reading, classifying, and extracting structu
 business documents (invoices, contracts, resumes) using OCR + LLM extraction, with a
 human-review queue for anything the model isn't confident about.
 
-Built as a 3-month, 4-intern-team-scoped project: a working vertical slice done properly,
-rather than every conceivable feature done shallowly. See [Scope](#scope--future-enhancements)
-for what's deliberately in vs. out of the MVP.
 
 ## Screenshots
 
